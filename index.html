@@ -1,45 +1,89 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FOCENTRA</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
-body{background:#0f0f1a;color:white;min-height:100vh;padding:20px}
-.logo{text-align:center;font-size:32px;font-weight:900;letter-spacing:3px;margin:20px 0}
-.logo span{color:#a78bfa}
-.card{background:#1e1e32;border-radius:20px;padding:20px;margin-bottom:15px;text-align:center}
-#timer{font-size:64px;font-weight:900;margin:10px 0}
-button{background:#a78bfa;border:none;color:white;padding:12px 22px;border-radius:12px;font-weight:700;margin:5px;cursor:pointer}
-button.sec{background:#2a2a45}
-input{width:100%;padding:12px;border-radius:12px;border:none;outline:none;margin-top:10px;background:#2a2a45;color:white}
-.task{background:#2a2a45;padding:12px;border-radius:12px;margin-top:10px;display:flex;justify-content:space-between}
+body{font-family:sans-serif;background:#0A1633;color:white;text-align:center;padding:20px;transition:.3s}
+body.dark{background:#111;color:white}
+.card{background:white;color:#0A1633;border-radius:20px;padding:20px;margin:15px 0}
+body.dark .card{background:#222;color:white}
+#timer{font-size:55px;font-weight:bold;color:#FF6B00}
+button{background:#FF6B00;color:white;border:none;padding:12px 22px;border-radius:50px;font-size:16px;font-weight:bold;margin:5px;cursor:pointer}
+button.green{background:#22C55E} button.blue{background:#3B82F6} button.grey{background:#666}
+input{padding:12px;border-radius:10px;border:1px solid #ccc;width:70%;margin:5px}
+.tree{font-size:70px}
+.progress{height:15px;background:#eee;border-radius:10px;overflow:hidden}
+.fill{height:100%;background:#22C55E;width:0%}
+.task{display:flex;justify-content:space-between;background:#FFF3E6;padding:10px;border-radius:10px;margin:5px 0;color:#0A1633}
+body.dark .task{background:#333;color:white}
 </style>
 </head>
-<body>
-<div class="logo">FO<span>CENTRA</span></div>
+<body id="body">
+<h1>🌳 FOCENTRA</h1>
+<p>Focus Better. Achieve More.</p>
+<button onclick="toggleDark()">🌙 Dark Mode</button>
+<button onclick="toggleMusic()" id="musicBtn">🎵 Music: OFF</button>
+
 <div class="card">
-<div>🎯 FOCUS TIMER</div>
+<div class="tree" id="tree">🌱</div>
 <div id="timer">25:00</div>
-<button onclick="startTimer()">▶ START</button>
-<button class="sec" onclick="resetTimer()">RESET</button>
+<p>Pomodoro Timer</p>
+<button onclick="start()">▶ START</button>
+<button onclick="pauseTimer()" class="grey">⏸ PAUSE</button>
+<button onclick="resetTimer()" class="grey">🔄 RESET</button>
+<p>🔥 Streak: <b id="streak">0</b> days | 🎯 Today: <b id="todayFocus">0</b> min | 📊 Total: <b id="totalFocus">0</b> min</p>
 </div>
+
 <div class="card">
-<div>✅ MY TASKS</div>
-<input id="taskInput" placeholder="New task eka type karanna...">
-<button onclick="addTask()">+ ADD TASK</button>
+<h3>✅ MY TASKS</h3>
+<input id="taskInput" placeholder="Task eka type karanna...">
+<button onclick="addTask()" class="green">+ ADD</button>
 <div id="taskList"></div>
+<h3>🎯 Daily Goal</h3>
+<div class="progress"><div class="fill" id="fill"></div></div>
+<p id="goalText">0 / 0 Tasks Done</p>
 </div>
-<div class="card"><div>🔥 STREAK</div><h2 id="streak">0 Days</h2><button onclick="addStreak()">+ TODAY DONE</button></div>
+
+<div class="card" style="background:#FFF3E6">
+<h3>❤️ Give Back - Sri Lanka</h3>
+<p><b>75% of earnings go to social welfare</b></p>
+<p>Your tasks contributed: <b id="donate">Rs. 0</b></p>
+</div>
+
 <script>
-let time=25*60,interval=null;
-function update(){let m=Math.floor(time/60),s=time%60;document.getElementById('timer').textContent=String(m).padStart(2,'0')+":"+String(s).padStart(2,'0')}
-function startTimer(){if(interval)return;interval=setInterval(()=>{time--;update();if(time<=0){clearInterval(interval);interval=null;alert('Done! Well done!')}},1000)}
-function resetTimer(){clearInterval(interval);interval=null;time=25*60;update()}
-function addTask(){let v=document.getElementById('taskInput').value;if(!v)return;let d=document.createElement('div');d.className='task';d.innerHTML='<span>'+v+'</span><span onclick="this.parentElement.remove()" style="cursor:pointer">❌</span>';document.getElementById('taskList').appendChild(d);document.getElementById('taskInput').value=''}
-let st=0;function addStreak(){st++;document.getElementById('streak').textContent=st+" Days"}
-update();
+let time=25*60, interval=null;
+let tasks=JSON.parse(localStorage.getItem('f_tasks')||'[]');
+let streak=parseInt(localStorage.getItem('f_streak')||'0');
+let totalFocus=parseInt(localStorage.getItem('f_total')||'0');
+let todayFocus=parseInt(localStorage.getItem('f_today')||'0');
+let lastDate=localStorage.getItem('f_date');
+let today=new Date().toDateString();
+if(lastDate!==today){ todayFocus=0; if(lastDate){ let d1=new Date(lastDate), d2=new Date(today); if((d2-d1)/86400000===1) streak++; else streak=0; } localStorage.setItem('f_date',today); save(); }
+let audioCtx=null, musicNodes=null;
+
+function save(){ localStorage.setItem('f_tasks',JSON.stringify(tasks)); localStorage.setItem('f_streak',streak); localStorage.setItem('f_total',totalFocus); localStorage.setItem('f_today',todayFocus); localStorage.setItem('f_date',today); }
+function render(){
+ document.getElementById('streak').innerText=streak;
+ document.getElementById('totalFocus').innerText=totalFocus;
+ document.getElementById('todayFocus').innerText=todayFocus;
+ document.getElementById('donate').innerText='Rs. '+(tasks.filter(t=>t.done).length*50);
+ let done=tasks.filter(t=>t.done).length;
+ document.getElementById('goalText').innerText=done+' / '+tasks.length+' Tasks Done';
+ document.getElementById('fill').style.width=(tasks.length?done/tasks.length*100:0)+'%';
+ document.getElementById('taskList').innerHTML=tasks.map((t,i)=>`<div class="task"><span style="text-decoration:${t.done?'line-through':'none'}">${t.done?'✅ ':''}${t.text}</span><span><button onclick="doneTask(${i})" class="green" style="padding:5px 10px">Done</button> <button onclick="delTask(${i})" style="background:red;padding:5px 10px">X</button></span></div>`).join('');
+}
+function addTask(){ let v=document.getElementById('taskInput').value.trim(); if(!v) return; tasks.push({text:v,done:false}); document.getElementById('taskInput').value=''; save(); render(); }
+function doneTask(i){ if(!tasks[i].done){ tasks[i].done=true; streak=Math.max(streak,1); playDing(); } save(); render(); }
+function delTask(i){ tasks.splice(i,1); save(); render(); }
+function updateTimer(){ let m=Math.floor(time/60), s=time%60; document.getElementById('timer').innerText=m+':'+(s<10?'0':'')+s; }
+function start(){ if(interval) return; interval=setInterval(()=>{ time--; updateTimer(); if(time<20*60) document.getElementById('tree').innerText='🌿'; if(time<10*60) document.getElementById('tree').innerText='🌳'; if(time<=0){ clearInterval(interval); interval=null; totalFocus+=25; todayFocus+=25; streak=Math.max(streak,1); save(); render(); playDing(); alert('Great! Tree Grown! 🌳 +25 min'); } },1000); }
+function pauseTimer(){ clearInterval(interval); interval=null; }
+function resetTimer(){ pauseTimer(); time=25*60; document.getElementById('tree').innerText='🌱'; updateTimer(); }
+function playDing(){ try{ let c=new (window.AudioContext||window.webkitAudioContext)(); [523,659,784].forEach((f,i)=>{ let o=c.createOscillator(), g=c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value=f; g.gain.value=0.2; o.start(c.currentTime+i*0.2); o.stop(c.currentTime+i*0.2+0.5); }); }catch(e){} }
+function toggleDark(){ document.getElementById('body').classList.toggle('dark'); }
+function toggleMusic(){ try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(musicNodes){ musicNodes.forEach(n=>{try{n.stop()}catch(e){}}); musicNodes=null; document.getElementById('musicBtn').innerText='🎵 Music: OFF'; return; } let bufferSize=audioCtx.sampleRate*2; let buffer=audioCtx.createBuffer(1,bufferSize,audioCtx.sampleRate); let data=buffer.getChannelData(0); let last=0; for(let i=0;i<bufferSize;i++){ let white=Math.random()*2-1; last=(last+0.02*white)/1.02; data[i]=last*3.5; } let src=audioCtx.createBufferSource(); src.buffer=buffer; src.loop=true; let gain=audioCtx.createGain(); gain.gain.value=0.15; src.connect(gain); gain.connect(audioCtx.destination); src.start(); musicNodes=[src]; document.getElementById('musicBtn').innerText='🎵 Music: ON'; }catch(e){ alert('Music weda na, browser eka allow karanna'); } }
+render();
 </script>
 </body>
 </html>
