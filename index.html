@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOCENTRA</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#0f0f1a;color:white;min-height:100vh;padding:20px}
+.logo{text-align:center;font-size:32px;font-weight:900;letter-spacing:3px;margin:20px 0}
+.logo span{color:#a78bfa}
+.card{background:#1e1e32;border-radius:20px;padding:20px;margin-bottom:15px;text-align:center}
+#timer{font-size:64px;font-weight:900;margin:10px 0}
+button{background:#a78bfa;border:none;color:white;padding:12px 22px;border-radius:12px;font-weight:700;margin:5px;cursor:pointer}
+button.sec{background:#2a2a45}
+input{width:100%;padding:12px;border-radius:12px;border:none;outline:none;margin-top:10px;background:#2a2a45;color:white}
+.task{background:#2a2a45;padding:12px;border-radius:12px;margin-top:10px;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="logo">FO<span>CENTRA</span></div>
+<div class="card">
+<div>🎯 FOCUS TIMER</div>
+<div id="timer">25:00</div>
+<button onclick="startTimer()">▶ START</button>
+<button class="sec" onclick="resetTimer()">RESET</button>
+</div>
+<div class="card">
+<div>✅ MY TASKS</div>
+<input id="taskInput" placeholder="New task eka type karanna...">
+<button onclick="addTask()">+ ADD TASK</button>
+<div id="taskList"></div>
+</div>
+<div class="card"><div>🔥 STREAK</div><h2 id="streak">0 Days</h2><button onclick="addStreak()">+ TODAY DONE</button></div>
+<script>
+let time=25*60,interval=null;
+function update(){let m=Math.floor(time/60),s=time%60;document.getElementById('timer').textContent=String(m).padStart(2,'0')+":"+String(s).padStart(2,'0')}
+function startTimer(){if(interval)return;interval=setInterval(()=>{time--;update();if(time<=0){clearInterval(interval);interval=null;alert('Done! Well done!')}},1000)}
+function resetTimer(){clearInterval(interval);interval=null;time=25*60;update()}
+function addTask(){let v=document.getElementById('taskInput').value;if(!v)return;let d=document.createElement('div');d.className='task';d.innerHTML='<span>'+v+'</span><span onclick="this.parentElement.remove()" style="cursor:pointer">❌</span>';document.getElementById('taskList').appendChild(d);document.getElementById('taskInput').value=''}
+let st=0;function addStreak(){st++;document.getElementById('streak').textContent=st+" Days"}
+update();
+</script>
+</body>
+</html>
