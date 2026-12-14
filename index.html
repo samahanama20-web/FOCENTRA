@@ -4,85 +4,109 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FOCENTRA</title>
 <style>
-body{font-family:sans-serif;background:#0A1633;color:white;text-align:center;padding:20px;transition:.3s}
-body.dark{background:#111;color:white}
-.card{background:white;color:#0A1633;border-radius:20px;padding:20px;margin:15px 0}
-body.dark .card{background:#222;color:white}
-#timer{font-size:55px;font-weight:bold;color:#FF6B00}
-button{background:#FF6B00;color:white;border:none;padding:12px 22px;border-radius:50px;font-size:16px;font-weight:bold;margin:5px;cursor:pointer}
-button.green{background:#22C55E} button.blue{background:#3B82F6} button.grey{background:#666}
-input{padding:12px;border-radius:10px;border:1px solid #ccc;width:70%;margin:5px}
-.tree{font-size:70px}
-.progress{height:15px;background:#eee;border-radius:10px;overflow:hidden}
-.fill{height:100%;background:#22C55E;width:0%}
-.task{display:flex;justify-content:space-between;background:#FFF3E6;padding:10px;border-radius:10px;margin:5px 0;color:#0A1633}
-body.dark .task{background:#333;color:white}
+*{box-sizing:border-box} body{font-family:sans-serif;background:#0A1633;color:white;text-align:center;padding:0;margin:0}
+.hero{background:linear-gradient(180deg,#FF6B00,#0A1633);padding:35px 20px 25px;border-radius:0 0 30px 30px}
+.hero h1{font-size:42px;margin:0} .hero p{opacity:.9}
+.nav{position:sticky;top:0;background:#0A1633;padding:10px;display:flex;gap:8px;justify-content:center;z-index:10}
+.nav button{background:#222;color:white;padding:10px 14px;border-radius:20px;border:none;font-weight:bold;cursor:pointer}
+.nav button.active{background:#FF6B00}
+.wrap{padding:15px} .card{background:white;color:#0A1633;border-radius:20px;padding:20px;margin:15px 0;text-align:left}
+#timer{font-size:60px;font-weight:bold;color:#FF6B00;text-align:center}
+button{border:none;padding:12px 20px;border-radius:50px;font-size:15px;font-weight:bold;margin:5px;cursor:pointer}
+.orange{background:#FF6B00;color:white} .green{background:#22C55E;color:white} .blue{background:#3B82F6;color:white} .grey{background:#666;color:white} .purple{background:#8B5CF6;color:white} .pink{background:#EC4899;color:white}
+input,select{padding:12px;border-radius:10px;border:1px solid #ccc;width:100%;margin:5px 0}
+.tree{font-size:70px;text-align:center}
+.progress{height:15px;background:#eee;border-radius:10px;overflow:hidden} .fill{height:100%;background:#22C55E;width:0%}
+.task{display:flex;justify-content:space-between;align-items:center;background:#FFF3E6;padding:10px;border-radius:12px;margin:6px 0;color:#0A1633}
+.barRow{margin:8px 0} .barBg{background:#eee;height:22px;border-radius:10px;overflow:hidden} .barFill{height:100%;background:#FF6B00;color:white;font-size:12px;line-height:22px;padding-left:8px;white-space:nowrap}
+.forestGrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:42px}
+.flash{border:2px dashed #FF6B00;padding:20px;border-radius:15px;text-align:center;margin:10px 0;cursor:pointer}
+.video{display:block;background:#111;color:white;padding:14px;border-radius:14px;margin:8px 0;text-decoration:none;font-weight:bold}
+#pop{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:99}
+.popBox{background:white;color:#0A1633;padding:30px;border-radius:25px;margin:20px;text-align:center;max-width:90%}
+.hidden{display:none}
 </style>
 </head>
-<body id="body">
-<h1>🌳 FOCENTRA</h1>
-<p>Focus Better. Achieve More.</p>
-<button onclick="toggleDark()">🌙 Dark Mode</button>
-<button onclick="toggleMusic()" id="musicBtn">🎵 Music: OFF</button>
+<body>
+<div class="hero"><h1>🌳 FOCENTRA</h1><p>Focus Better. Achieve More.</p><p style="font-size:14px">🔥 Streak <b id="streak">0</b> | 🎯 Today <b id="todayFocus">0</b> min | 📊 Total <b id="totalFocus">0</b> min</p></div>
+<div class="nav"><button onclick="showPage('home',this)" class="active">🏠 Home</button><button onclick="showPage('timer',this)">⏰ Timer</button><button onclick="showPage('forest',this)">🌳 Forest</button><button onclick="showPage('mind',this)">🧘 Mind</button></div>
 
-<div class="card">
-<div class="tree" id="tree">🌱</div>
-<div id="timer">25:00</div>
-<p>Pomodoro Timer</p>
-<button onclick="start()">▶ START</button>
-<button onclick="pauseTimer()" class="grey">⏸ PAUSE</button>
-<button onclick="resetTimer()" class="grey">🔄 RESET</button>
-<p>🔥 Streak: <b id="streak">0</b> days | 🎯 Today: <b id="todayFocus">0</b> min | 📊 Total: <b id="totalFocus">0</b> min</p>
-</div>
+<div class="wrap">
+<!-- HOME -->
+<div id="page-home">
+<div class="card"><h3>🎵 Calm Vibe Music - 2 Types</h3>
+<button onclick="setMusic('piano')" class="purple" id="btnPiano">🎹 Piano</button>
+<button onclick="setMusic('road')" class="blue" id="btnRoad">🚗 Busy Road</button>
+<button onclick="stopMusic()" class="grey">⏹ Stop</button><p id="musicStatus">Music: OFF</p></div>
 
-<div class="card">
-<h3>✅ MY TASKS</h3>
-<input id="taskInput" placeholder="Task eka type karanna...">
-<button onclick="addTask()" class="green">+ ADD</button>
+<div class="card"><h3>🎯 Today's Targets</h3>
+<select id="subSelect"><option>Maths</option><option>Science</option><option>English</option><option>Sinhala</option><option>History</option><option>IT</option></select>
+<input id="taskInput" placeholder="Target eka... ex: Maths Exercise 5">
+<button onclick="addTask()" class="green">+ ADD TARGET</button>
 <div id="taskList"></div>
-<h3>🎯 Daily Goal</h3>
-<div class="progress"><div class="fill" id="fill"></div></div>
-<p id="goalText">0 / 0 Tasks Done</p>
+<div class="progress"><div class="fill" id="fill"></div></div><p id="goalText">0 / 0 Done</p></div>
+
+<div class="card"><h3>📊 This Week - Subject Hours</h3><div id="chart"></div><p id="reminder" style="background:#FEF3C7;padding:10px;border-radius:10px;font-weight:bold"></p></div>
+
+<div class="card"><h3>🌹 Rose Reward</h3><p id="roseBox">Targets okkoma iwara unama oyata rose ekak labenawa! 🌹</p></div>
 </div>
 
-<div class="card" style="background:#FFF3E6">
-<h3>❤️ Give Back - Sri Lanka</h3>
-<p><b>75% of earnings go to social welfare</b></p>
-<p>Your tasks contributed: <b id="donate">Rs. 0</b></p>
+<!-- TIMER -->
+<div id="page-timer" class="hidden">
+<div class="card"><div class="tree" id="tree">🌱</div><div id="timer">30:00</div><p style="text-align:center">Pomodoro - 30 Minutes</p>
+<p style="text-align:center">Focus Subject: <select id="timerSub" style="width:auto"><option>Maths</option><option>Science</option><option>English</option><option>Sinhala</option><option>History</option><option>IT</option></select></p>
+<div style="text-align:center"><button onclick="start()" class="orange">▶ START</button><button onclick="pauseTimer()" class="grey">⏸ PAUSE</button><button onclick="resetTimer()" class="grey">🔄 RESET</button></div></div>
+<div class="card"><h3>🧠 Lazy Aytata - Spaced Repetition + Active Recall</h3>
+<p>Flashcard eka obanna, uththare balanna, mataka da kiyala kiyanna!</p>
+<div class="flash" onclick="flipCard()"><b id="qText">Q: Photosynthesis kiyanne mokakda?</b><p id="aText" style="display:none;color:#FF6B00">A: Plants light walin food hadana process eka!</p><p style="font-size:12px">Obanna - Answer eka balanna</p></div>
+<button onclick="nextCard()" class="blue">Next Card ➡</button><button onclick="markRemember('yes')" class="green">😎 Mataka!</button><button onclick="markRemember('no')" class="grey">😅 Amthaka!</button><p id="recallMsg"></p></div>
 </div>
+
+<!-- FOREST -->
+<div id="page-forest" class="hidden">
+<div class="card"><h3>🌳 Oyage Forest</h3><p>Oyage pomodoro walin hadapu forest eka! Pomodoro 1 = Tree 1</p><div class="forestGrid" id="forestGrid">Thama gas na. Timer eka start karanna! 🌱</div><p>Total Trees: <b id="treeCount">0</b></p></div>
+</div>
+
+<!-- MIND -->
+<div id="page-mind" class="hidden">
+<div class="card" style="background:#E0F2FE"><h3>🧘 Settle Your Mind</h3>
+<a class="video" href="https://www.youtube.com/results?search_query=5+minute+meditation+students" target="_blank">▶ 🧘 5 Min Meditation</a>
+<a class="video" href="https://www.youtube.com/results?search_query=motivational+speech+study+focus" target="_blank">▶ 🔥 Motivational - Study Focus</a>
+<a class="video" href="https://www.youtube.com/results?search_query=calm+piano+study+music" target="_blank">▶ 🎹 Calm Piano Study</a>
+<h3>🧠 Spaced Repetition kiyanne?</h3><p>1 day -> 3 days -> 7 days -> 14 days. Amthaka wenna kalin ayeth balanna!</p>
+<h3>✍️ Active Recall kiyanne?</h3><p>Potha balala newei, potha wahala uththare mathak karanna try karanna!</p></div>
+</div>
+</div>
+
+<div id="pop"><div class="popBox"><div style="font-size:80px" id="popEmoji">🌹</div><h2 id="popTitle">Good Luck!</h2><p id="popText"></p><button onclick="closePop()" class="green">Thanks! 💪</button></div></div>
 
 <script>
-let time=25*60, interval=null;
+let time=30*60, interval=null, musicTimer=null, musicType='';
 let tasks=JSON.parse(localStorage.getItem('f_tasks')||'[]');
-let streak=parseInt(localStorage.getItem('f_streak')||'0');
-let totalFocus=parseInt(localStorage.getItem('f_total')||'0');
-let todayFocus=parseInt(localStorage.getItem('f_today')||'0');
-let lastDate=localStorage.getItem('f_date');
-let today=new Date().toDateString();
-if(lastDate!==today){ todayFocus=0; if(lastDate){ let d1=new Date(lastDate), d2=new Date(today); if((d2-d1)/86400000===1) streak++; else streak=0; } localStorage.setItem('f_date',today); save(); }
-let audioCtx=null, musicNodes=null;
-
-function save(){ localStorage.setItem('f_tasks',JSON.stringify(tasks)); localStorage.setItem('f_streak',streak); localStorage.setItem('f_total',totalFocus); localStorage.setItem('f_today',todayFocus); localStorage.setItem('f_date',today); }
-function render(){
- document.getElementById('streak').innerText=streak;
- document.getElementById('totalFocus').innerText=totalFocus;
- document.getElementById('todayFocus').innerText=todayFocus;
- document.getElementById('donate').innerText='Rs. '+(tasks.filter(t=>t.done).length*50);
- let done=tasks.filter(t=>t.done).length;
- document.getElementById('goalText').innerText=done+' / '+tasks.length+' Tasks Done';
- document.getElementById('fill').style.width=(tasks.length?done/tasks.length*100:0)+'%';
- document.getElementById('taskList').innerHTML=tasks.map((t,i)=>`<div class="task"><span style="text-decoration:${t.done?'line-through':'none'}">${t.done?'✅ ':''}${t.text}</span><span><button onclick="doneTask(${i})" class="green" style="padding:5px 10px">Done</button> <button onclick="delTask(${i})" style="background:red;padding:5px 10px">X</button></span></div>`).join('');
-}
-function addTask(){ let v=document.getElementById('taskInput').value.trim(); if(!v) return; tasks.push({text:v,done:false}); document.getElementById('taskInput').value=''; save(); render(); }
-function doneTask(i){ if(!tasks[i].done){ tasks[i].done=true; streak=Math.max(streak,1); playDing(); } save(); render(); }
+let hours=JSON.parse(localStorage.getItem('f_hours')||'{"Maths":0,"Science":0,"English":0,"Sinhala":0,"History":0,"IT":0}');
+let trees=parseInt(localStorage.getItem('f_trees')||'0');
+let streak=parseInt(localStorage.getItem('f_streak')||'0'), totalFocus=parseInt(localStorage.getItem('f_total')||'0'), todayFocus=parseInt(localStorage.getItem('f_today')||'0');
+let today=new Date().toDateString(); if(localStorage.getItem('f_date')!==today){ todayFocus=0; localStorage.setItem('f_date',today); }
+let cards=[{q:"Q: Photosynthesis kiyanne mokakda?",a:"A: Plants light walin food hadana process eka!"},{q:"Q: 12 x 8 = ?",a:"A: 96"},{q:"Q: Water formula eka mokakda?",a:"A: H2O"},{q:"Q: Sri Lanka capital eka?",a:"A: Sri Jayawardenepura Kotte"}]; let cardIdx=0;
+let quotes=["Oya kara! Good Luck! 🌹","Podi win eka loku win ekak! ⭐","Oya hari strong! Keep going! 🔥"];
+function save(){ localStorage.setItem('f_tasks',JSON.stringify(tasks)); localStorage.setItem('f_hours',JSON.stringify(hours)); localStorage.setItem('f_trees',trees); localStorage.setItem('f_streak',streak); localStorage.setItem('f_total',totalFocus); localStorage.setItem('f_today',todayFocus); localStorage.setItem('f_date',today); }
+function showPage(id,btn){ ['home','timer','forest','mind'].forEach(p=>document.getElementById('page-'+p).classList.add('hidden')); document.getElementById('page-'+id).classList.remove('hidden'); document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function render(){ document.getElementById('streak').innerText=streak; document.getElementById('totalFocus').innerText=totalFocus; document.getElementById('todayFocus').innerText=todayFocus; document.getElementById('treeCount').innerText=trees; let done=tasks.filter(t=>t.done).length; document.getElementById('goalText').innerText=done+' / '+tasks.length+' Done'; document.getElementById('fill').style.width=(tasks.length?done/tasks.length*100:0)+'%'; document.getElementById('taskList').innerHTML=tasks.map((t,i)=>`<div class="task"><span style="text-decoration:${t.done?'line-through':'none'}">${t.done?'✅ ':''}[${t.sub}] ${t.text}</span><span><button onclick="doneTask(${i})" class="green" style="padding:5px 10px">Done</button> <button onclick="delTask(${i})" style="background:red;padding:5px 10px">X</button></span></div>`).join(''); let max=Math.max(...Object.values(hours),1); document.getElementById('chart').innerHTML=Object.entries(hours).map(([s,h])=>`<div class="barRow"><b>${s} - ${h}h</b><div class="barBg"><div class="barFill" style="width:${h/max*100}%">${h}h</div></div></div>`).join(''); let low=Object.entries(hours).sort((a,b)=>a[1]-b[1])[0]; document.getElementById('reminder').innerText=`⚠️ Reminder: ${low[0]} ta witharak ${low[1]}h wada karala thiyenne! Ada ${low[0]} walata tikak wadiyen time denna!`; document.getElementById('forestGrid').innerHTML=trees?Array(trees).fill('🌳').join(' '):'Thama gas na. Timer eka start karanna! 🌱'; if(tasks.length && done===tasks.length){ document.getElementById('roseBox').innerHTML='🌹🌹🌹 <b>OYATA ROSE EKAK!</b> Good Luck! Oyage okkoma targets iwara kala!'; } }
+function addTask(){ let v=document.getElementById('taskInput').value.trim(); if(!v) return; tasks.push({text:v,sub:document.getElementById('subSelect').value,done:false}); document.getElementById('taskInput').value=''; save(); render(); }
+function doneTask(i){ if(!tasks[i].done){ tasks[i].done=true; streak=Math.max(streak,1); save(); render(); showPop('🎁','Little Win!',''+quotes[Math.floor(Math.random()*quotes.length)]); let done=tasks.filter(t=>t.done).length; if(tasks.length && done===tasks.length){ setTimeout(()=>showPop('🌹','Good Luck! 🌹','Oya okkoma targets iwara kala! Oyata single rose ekak! Good Luck for exams! 🌹❤️'),600); } } }
 function delTask(i){ tasks.splice(i,1); save(); render(); }
 function updateTimer(){ let m=Math.floor(time/60), s=time%60; document.getElementById('timer').innerText=m+':'+(s<10?'0':'')+s; }
-function start(){ if(interval) return; interval=setInterval(()=>{ time--; updateTimer(); if(time<20*60) document.getElementById('tree').innerText='🌿'; if(time<10*60) document.getElementById('tree').innerText='🌳'; if(time<=0){ clearInterval(interval); interval=null; totalFocus+=25; todayFocus+=25; streak=Math.max(streak,1); save(); render(); playDing(); alert('Great! Tree Grown! 🌳 +25 min'); } },1000); }
+function start(){ if(interval) return; interval=setInterval(()=>{ time--; updateTimer(); if(time<20*60) document.getElementById('tree').innerText='🌿'; if(time<10*60) document.getElementById('tree').innerText='🌳'; if(time<=0){ clearInterval(interval); interval=null; totalFocus+=30; todayFocus+=30; trees++; let sub=document.getElementById('timerSub').value; hours[sub]=(hours[sub]||0)+0.5; streak=Math.max(streak,1); save(); render(); showPop('🌳','Tree Grown!','30 min focus! '+sub+' walata 0.5h add una!'); } },1000); }
 function pauseTimer(){ clearInterval(interval); interval=null; }
-function resetTimer(){ pauseTimer(); time=25*60; document.getElementById('tree').innerText='🌱'; updateTimer(); }
-function playDing(){ try{ let c=new (window.AudioContext||window.webkitAudioContext)(); [523,659,784].forEach((f,i)=>{ let o=c.createOscillator(), g=c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value=f; g.gain.value=0.2; o.start(c.currentTime+i*0.2); o.stop(c.currentTime+i*0.2+0.5); }); }catch(e){} }
-function toggleDark(){ document.getElementById('body').classList.toggle('dark'); }
-function toggleMusic(){ try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(musicNodes){ musicNodes.forEach(n=>{try{n.stop()}catch(e){}}); musicNodes=null; document.getElementById('musicBtn').innerText='🎵 Music: OFF'; return; } let bufferSize=audioCtx.sampleRate*2; let buffer=audioCtx.createBuffer(1,bufferSize,audioCtx.sampleRate); let data=buffer.getChannelData(0); let last=0; for(let i=0;i<bufferSize;i++){ let white=Math.random()*2-1; last=(last+0.02*white)/1.02; data[i]=last*3.5; } let src=audioCtx.createBufferSource(); src.buffer=buffer; src.loop=true; let gain=audioCtx.createGain(); gain.gain.value=0.15; src.connect(gain); gain.connect(audioCtx.destination); src.start(); musicNodes=[src]; document.getElementById('musicBtn').innerText='🎵 Music: ON'; }catch(e){ alert('Music weda na, browser eka allow karanna'); } }
+function resetTimer(){ pauseTimer(); time=30*60; document.getElementById('tree').innerText='🌱'; updateTimer(); }
+function playNote(f,d){ try{ let c=new (window.AudioContext||window.webkitAudioContext)(); let o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=f; g.gain.setValueAtTime(0.12,c.currentTime); g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+d); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+d); }catch(e){} }
+function setMusic(t){ stopMusic(); musicType=t; document.getElementById('musicStatus').innerText='Music: '+t; if(t==='piano'){ let notes=[261,293,329,392,440,392,329,293]; let i=0; musicTimer=setInterval(()=>{ playNote(notes[i%notes.length],1.5); i++; },1200); } else { let c=new (window.AudioContext||window.webkitAudioContext)(); let len=c.sampleRate*2, buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0), last=0; for(let i=0;i<len;i++){ let w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3; } let src=c.createBufferSource(); src.buffer=buf; src.loop=true; let g=c.createGain(); g.gain.value=0.12; src.connect(g); g.connect(c.destination); src.start(); musicTimer=src; } }
+function stopMusic(){ clearInterval(musicTimer); try{ if(musicTimer && musicTimer.stop) musicTimer.stop(); }catch(e){} musicTimer=null; document.getElementById('musicStatus').innerText='Music: OFF'; }
+function flipCard(){ let a=document.getElementById('aText'); a.style.display=a.style.display==='none'?'block':'none'; }
+function nextCard(){ cardIdx=(cardIdx+1)%cards.length; document.getElementById('qText').innerText=cards[cardIdx].q; document.getElementById('aText').innerText=cards[cardIdx].a; document.getElementById('aText').style.display='none'; document.getElementById('recallMsg').innerText=''; }
+function markRemember(v){ document.getElementById('recallMsg').innerText=v==='yes'?'Niyamai! 3 days walin ayeth balanna! 🧠':'Awulak na! Hetama ayeth balanna! Spaced Repetition! 📚'; }
+function showPop(e,t,txt){ document.getElementById('popEmoji').innerText=e; document.getElementById('popTitle').innerText=t; document.getElementById('popText').innerText=txt; document.getElementById('pop').style.display='flex'; }
+function closePop(){ document.getElementById('pop').style.display='none'; }
 render();
 </script>
 </body>
